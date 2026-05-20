@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Wandr — Travel Planner{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --sand:   #f5efe6;
+      --cream:  #faf7f2;
+      --terr:   #c17f4b;
+      --terr2:  #a0622c;
+      --ink:    #1c1917;
+      --muted:  #78716c;
+      --border: #e8dfd4;
+      --white:  #ffffff;
+      --green:  #4a7c59;
+      --red:    #c0392b;
+      --blue:   #2563eb;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--cream);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+
+    /* ── NAV ── */
+    nav {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2rem;
+      height: 64px;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 1px 12px rgba(0,0,0,.06);
+    }
+    .nav-brand {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--terr);
+      letter-spacing: -.5px;
+      text-decoration: none;
+    }
+    .nav-brand span { color: var(--ink); }
+    .nav-links { display: flex; align-items: center; gap: 1.2rem; }
+    .nav-links a {
+      text-decoration: none; color: var(--muted); font-size: .9rem; font-weight: 500;
+      padding: .4rem .8rem; border-radius: 6px; transition: all .2s;
+    }
+    .nav-links a:hover { background: var(--sand); color: var(--ink); }
+    .nav-links .btn-nav {
+      background: var(--terr); color: var(--white);
+      padding: .45rem 1.1rem; border-radius: 8px;
+    }
+    .nav-links .btn-nav:hover { background: var(--terr2); color: var(--white); }
+    .nav-user { font-size: .85rem; color: var(--muted); font-weight: 500; }
+
+    /* ── FLASH MESSAGES ── */
+    .flash-container { max-width: 900px; margin: 1rem auto 0; padding: 0 1.5rem; }
+    .flash {
+      padding: .8rem 1.2rem; border-radius: 10px; font-size: .9rem; font-weight: 500;
+      margin-bottom: .5rem; display: flex; align-items: center; gap: .6rem;
+    }
+    .flash.success { background: #d1fae5; color: #065f46; }
+    .flash.error   { background: #fee2e2; color: #991b1b; }
+    .flash.info    { background: #dbeafe; color: #1e40af; }
+    .flash.warning { background: #fef3c7; color: #92400e; }
+
+    /* ── MAIN CONTAINER ── */
+    .container { max-width: 1050px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .4rem;
+      padding: .55rem 1.2rem; border-radius: 8px; font-size: .9rem;
+      font-weight: 600; cursor: pointer; text-decoration: none;
+      border: none; transition: all .2s; font-family: inherit;
+    }
+    .btn-primary { background: var(--terr); color: var(--white); }
+    .btn-primary:hover { background: var(--terr2); transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent; color: var(--terr);
+      border: 1.5px solid var(--terr);
+    }
+    .btn-outline:hover { background: var(--terr); color: var(--white); }
+    .btn-ghost  { background: var(--sand); color: var(--ink); }
+    .btn-ghost:hover { background: var(--border); }
+    .btn-danger { background: #fee2e2; color: var(--red); }
+    .btn-danger:hover { background: var(--red); color: var(--white); }
+    .btn-sm { padding: .35rem .8rem; font-size: .82rem; }
+
+    /* ── CARDS ── */
+    .card {
+      background: var(--white); border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,.04);
+      padding: 1.5rem;
+    }
+
+    /* ── FORMS ── */
+    .form-group { margin-bottom: 1.2rem; }
+    label { display: block; font-size: .85rem; font-weight: 600; margin-bottom: .4rem; color: var(--ink); }
+    input[type=text], input[type=email], input[type=password],
+    input[type=date], input[type=number], select, textarea {
+      width: 100%; padding: .7rem 1rem; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: .9rem; font-family: inherit;
+      background: var(--cream); color: var(--ink); transition: border .2s;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--terr); background: var(--white); }
+    textarea { resize: vertical; min-height: 80px; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 2rem; }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; font-weight: 700; line-height: 1.2;
+    }
+    .page-header p { color: var(--muted); margin-top: .4rem; font-size: .95rem; }
+
+    /* ── BADGES ── */
+    .badge {
+      display: inline-flex; align-items: center; gap: .3rem;
+      font-size: .75rem; font-weight: 600; padding: .25rem .65rem;
+      border-radius: 100px;
+    }
+    .badge-upcoming { background: #dbeafe; color: #1d4ed8; }
+    .badge-ongoing  { background: #d1fae5; color: #065f46; }
+    .badge-past     { background: var(--sand); color: var(--muted); }
+
+    /* ── SECTION TITLE ── */
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem; font-weight: 700;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: .6rem; margin-bottom: 1.2rem;
+    }
+
+    /* ── TABLE ── */
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    th { text-align: left; padding: .6rem .8rem; font-size: .78rem; font-weight: 600;
+         text-transform: uppercase; letter-spacing: .05em; color: var(--muted);
+         border-bottom: 1.5px solid var(--border); }
+    td { padding: .75rem .8rem; border-bottom: 1px solid var(--sand); vertical-align: middle; }
+    tr:last-child td { border-bottom: none; }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      text-align: center; padding: 3rem 1rem; color: var(--muted);
+    }
+    .empty .emoji { font-size: 2.5rem; display: block; margin-bottom: .8rem; }
+    .empty p { font-size: .95rem; }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav>
+  <a class="nav-brand" href="{{ url_for('home') }}">Wandr<span>.</span></a>
+  <div class="nav-links">
+    {% if session.user_id %}
+      <span class="nav-user">Hi, {{ session.user_name }} 👋</span>
+      <a href="{{ url_for('dashboard') }}">Dashboard</a>
+      <a href="{{ url_for('create_trip') }}">+ New Trip</a>
+      <a href="{{ url_for('logout') }}" class="btn-nav">Log Out</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Log In</a>
+      <a href="{{ url_for('register') }}" class="btn-nav">Get Started</a>
+    {% endif %}
+  </div>
+</nav>
+
+<div class="flash-container">
+  {% for cat, msg in get_flashed_messages(with_categories=True) %}
+    <div class="flash {{ cat }}">{{ msg }}</div>
+  {% endfor %}
+</div>
+
+{% block content %}{% endblock %}
+
+</body>
+</html>

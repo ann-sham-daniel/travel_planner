@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+{% block title %}{{ trip.trip_name }} — Wandr{% endblock %}
+
+{% block head %}
+<style>
+  /* ── Trip Header ── */
+  .trip-header {
+    background: linear-gradient(135deg, var(--ink) 0%, #3d2b1f 100%);
+    color: var(--white);
+    padding: 2.5rem 2rem;
+    border-radius: 18px;
+    margin-bottom: 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .trip-header::after {
+    content: '✈️';
+    position: absolute; right: 2rem; top: 50%;
+    transform: translateY(-50%) rotate(45deg);
+    font-size: 6rem; opacity: .1;
+  }
+  .trip-header-back {
+    font-size: .85rem; color: rgba(255,255,255,.6);
+    text-decoration: none; display: inline-flex;
+    align-items: center; gap: .4rem; margin-bottom: 1rem;
+    transition: color .2s;
+  }
+  .trip-header-back:hover { color: var(--white); }
+  .trip-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 700; margin-bottom: .4rem;
+  }
+  .trip-header-meta {
+    display: flex; gap: 1.5rem; flex-wrap: wrap;
+    font-size: .88rem; color: rgba(255,255,255,.75);
+    margin-top: .8rem;
+  }
+  .trip-header-meta span { display: flex; align-items: center; gap: .35rem; }
+  .trip-header-actions {
+    display: flex; gap: .8rem; margin-top: 1.4rem;
+  }
+  .btn-light { background: rgba(255,255,255,.15); color: var(--white); backdrop-filter: blur(4px); }
+  .btn-light:hover { background: rgba(255,255,255,.25); color: var(--white); }
+  .btn-light-danger { background: rgba(255,80,80,.2); color: #fca5a5; }
+  .btn-light-danger:hover { background: rgba(255,80,80,.4); color: var(--white); }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex; gap: .4rem; margin-bottom: 1.5rem;
+    border-bottom: 2px solid var(--border); padding-bottom: 0;
+  }
+  .tab-btn {
+    padding: .65rem 1.3rem; font-size: .9rem; font-weight: 600;
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); border-bottom: 2px solid transparent;
+    margin-bottom: -2px; font-family: inherit; transition: all .2s;
+    border-radius: 8px 8px 0 0;
+  }
+  .tab-btn.active { color: var(--terr); border-bottom-color: var(--terr); }
+  .tab-btn:hover { background: var(--sand); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Itinerary ── */
+  .day-group { margin-bottom: 1.5rem; }
+  .day-label {
+    font-size: .75rem; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--terr);
+    background: #fdf2e9; border-radius: 100px;
+    display: inline-block; padding: .3rem .9rem; margin-bottom: .8rem;
+  }
+  .itin-item {
+    background: var(--white); border-radius: 10px;
+    border: 1px solid var(--border); padding: 1rem 1.2rem;
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: .6rem; transition: box-shadow .2s;
+  }
+  .itin-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,.07); }
+  .itin-item-info h4 { font-size: .95rem; font-weight: 600; margin-bottom: .2rem; }
+  .itin-item-info p { font-size: .82rem; color: var(--muted); }
+
+  /* ── Add Itinerary Form ── */
+  .add-form {
+    background: var(--sand); border-radius: 12px; padding: 1.4rem;
+    border: 1px dashed var(--terr); margin-top: 1.2rem;
+  }
+  .add-form h3 { font-size: .95rem; font-weight: 700; margin-bottom: 1rem; color: var(--ink); }
+  .form-inline { display: flex; gap: .8rem; flex-wrap: wrap; align-items: flex-end; }
+  .form-inline .form-group { flex: 1; min-width: 140px; margin-bottom: 0; }
+
+  /* ── Budget ── */
+  .budget-summary {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .budget-pill {
+    background: var(--white); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem;
+    text-align: center;
+  }
+  .budget-pill .amount {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem; font-weight: 700; color: var(--terr);
+    display: block;
+  }
+  .budget-pill .label { font-size: .75rem; color: var(--muted); font-weight: 500; margin-top: .2rem; }
+  .total-pill {
+    background: linear-gradient(135deg, var(--terr), var(--terr2));
+    color: var(--white); border: none;
+  }
+  .total-pill .amount { color: var(--white); }
+  .total-pill .label { color: rgba(255,255,255,.8); }
+
+  .cat-badge {
+    display: inline-block; font-size: .75rem; font-weight: 600;
+    padding: .2rem .6rem; border-radius: 100px;
+    background: var(--sand); color: var(--ink);
+  }
+  .expense-amount { font-weight: 700; color: var(--terr); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+
+  <!-- Trip Header -->
+  <div class="trip-header">
+    <a href="{{ url_for('dashboard') }}" class="trip-header-back">← Back to Dashboard</a>
+    <h1>{{ trip.trip_name }}</h1>
+    <div class="trip-header-meta">
+      <span>📍 {{ trip.destination }}</span>
+      <span>📅 {{ trip.start_date }}</span>
+      <span>→ {{ trip.end_date }}</span>
+      <span>💸 Total: ₹{{ "%.2f"|format(total_expense) }}</span>
+    </div>
+    <div class="trip-header-actions">
+      <a href="{{ url_for('edit_trip', trip_id=trip.trip_id) }}" class="btn btn-light btn-sm">✏️ Edit Trip</a>
+      <form method="POST" action="{{ url_for('delete_trip', trip_id=trip.trip_id) }}"
+            onsubmit="return confirm('Delete this trip and ALL its data?')">
+        <button type="submit" class="btn btn-light-danger btn-sm">🗑 Delete</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="itinerary">
+    <button class="tab-btn active" onclick="switchTab('itinerary-tab', this)">🗒️ Itinerary</button>
+    <button class="tab-btn" onclick="switchTab('budget-tab', this)" id="budget">💰 Budget</button>
+  </div>
+
+  <!-- Itinerary Tab -->
+  <div class="tab-panel active" id="itinerary-tab">
+
+    {% if itinerary %}
+      {% set current_day = namespace(val=None) %}
+      {% for item in itinerary %}
+        {% if item.day_no != current_day.val %}
+          {% if current_day.val is not none %}</div>{% endif %}
+          {% set current_day.val = item.day_no %}
+          <div class="day-group">
+          <div class="day-label">Day {{ item.day_no }}</div>
+        {% endif %}
+        <div class="itin-item">
+          <div class="itin-item-info">
+            <h4>📍 {{ item.place }}</h4>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+          </div>
+          <form method="POST" action="{{ url_for('delete_itinerary', item_id=item.itinerary_id) }}"
+                onsubmit="return confirm('Remove this stop?')">
+            <button type="submit" class="btn btn-danger btn-sm">✕</button>
+          </form>
+        </div>
+      {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty">
+        <span class="emoji">🗺️</span>
+        <p>No itinerary items yet. Add your first stop below!</p>
+      </div>
+    {% endif %}
+
+    <!-- Add Itinerary Form -->
+    <div class="add-form">
+      <h3>+ Add a Stop</h3>
+      <form method="POST" action="{{ url_for('add_itinerary', trip_id=trip.trip_id) }}">
+        <div class="form-inline">
+          <div class="form-group" style="max-width:90px">
+            <label>Day #</label>
+            <input type="number" name="day_no" value="1" min="1" required />
+          </div>
+          <div class="form-group">
+            <label>Place / Activity</label>
+            <input type="text" name="place" placeholder="e.g. Taj Mahal" required />
+          </div>
+          <div class="form-group">
+            <label>Notes (optional)</label>
+            <input type="text" name="description" placeholder="e.g. Morning visit, bring camera" />
+          </div>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Budget Tab -->
+  <div class="tab-panel" id="budget-tab">
+
+    <!-- Summary Pills -->
+    <div class="budget-summary">
+      <div class="budget-pill total-pill">
+        <span class="amount">₹{{ "%.0f"|format(total_expense) }}</span>
+        <span class="label">Total Spent</span>
+      </div>
+      {% for cat in cat_totals %}
+      <div class="budget-pill">
+        <span class="amount">₹{{ "%.0f"|format(cat.subtotal) }}</span>
+        <span class="label">{{ cat.category }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Expense Table -->
+    {% if expenses %}
+    <div class="card" style="margin-bottom:1.5rem;padding:0;overflow:hidden;">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Category</th>
+            <th>Note</th>
+            <th>Amount</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for exp in expenses %}
+          <tr>
+            <td>{{ exp.date }}</td>
+            <td><span class="cat-badge">{{ exp.category }}</span></td>
+            <td style="color:var(--muted);font-size:.85rem;">{{ exp.note or '—' }}</td>
+            <td><span class="expense-amount">₹{{ "%.2f"|format(exp.amount) }}</span></td>
+            <td>
+              <form method="POST" action="{{ url_for('delete_expense', expense_id=exp.expense_id) }}"
+                    onsubmit="return confirm('Remove this expense?')">
+                <button type="submit" class="btn btn-danger btn-sm">✕</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="empty" style="margin-bottom:1.5rem;">
+        <span class="emoji">💸</span>
+        <p>No expenses logged yet. Add your first one below!</p>
+      </div>
+    {% endif %}
+
+    <!-- Add Expense Form -->
+    <div class="add-form">
+      <h3>+ Add Expense</h3>
+      <form method="POST" action="{{ url_for('add_expense', trip_id=trip.trip_id) }}">
+        <div class="form-inline">
+          <div class="form-group">
+            <label>Category</label>
+            <select name="category" required>
+              <option value="">Select…</option>
+              <option value="Flights">✈️ Flights</option>
+              <option value="Hotel">🏨 Hotel</option>
+              <option value="Food">🍜 Food</option>
+              <option value="Transport">🚕 Transport</option>
+              <option value="Activities">🎟️ Activities</option>
+              <option value="Shopping">🛍️ Shopping</option>
+              <option value="Other">📦 Other</option>
+            </select>
+          </div>
+          <div class="form-group" style="max-width:140px">
+            <label>Amount (₹)</label>
+            <input type="number" name="amount" step="0.01" min="0" placeholder="500.00" required />
+          </div>
+          <div class="form-group" style="max-width:160px">
+            <label>Date</label>
+            <input type="date" name="date" required />
+          </div>
+          <div class="form-group">
+            <label>Note (optional)</label>
+            <input type="text" name="note" placeholder="e.g. Hotel Taj, 2 nights" />
+          </div>
+          <button type="submit" class="btn btn-primary">Add</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+<script>
+function switchTab(panelId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Auto-switch to budget tab if #budget in URL
+if (window.location.hash === '#budget') {
+  const budgetBtn = document.querySelector('.tab-btn:nth-child(2)');
+  if (budgetBtn) switchTab('budget-tab', budgetBtn);
+}
+</script>
+{% endblock %}

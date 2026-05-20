@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% block title %}Wandr — Plan Your Perfect Trip{% endblock %}
+
+{% block head %}
+<style>
+  .hero {
+    min-height: calc(100vh - 64px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    padding: 4rem 6vw;
+    background: linear-gradient(135deg, var(--cream) 60%, var(--sand) 100%);
+  }
+  .hero-text h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.4rem, 5vw, 3.6rem);
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+  }
+  .hero-text h1 em { color: var(--terr); font-style: italic; }
+  .hero-text p {
+    font-size: 1.1rem; color: var(--muted); line-height: 1.7;
+    max-width: 460px; margin-bottom: 2rem;
+  }
+  .hero-cta { display: flex; gap: 1rem; flex-wrap: wrap; }
+  .hero-image {
+    position: relative;
+  }
+  .map-card {
+    background: var(--white); border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.12);
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 5px;
+    background: linear-gradient(90deg, var(--terr), #e8a87c, var(--terr2));
+  }
+  .map-card-label {
+    font-size: .75rem; font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--terr); margin-bottom: .8rem;
+  }
+  .mock-trip { display: flex; flex-direction: column; gap: .8rem; }
+  .mock-day {
+    display: flex; gap: .8rem; align-items: flex-start;
+  }
+  .mock-day-num {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--terr); color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .75rem; font-weight: 700; flex-shrink: 0;
+  }
+  .mock-day-info h4 { font-size: .9rem; font-weight: 600; margin-bottom: .2rem; }
+  .mock-day-info p { font-size: .8rem; color: var(--muted); }
+  .mock-expense-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: .5rem 0; border-bottom: 1px solid var(--sand); font-size: .85rem;
+  }
+  .mock-expense-row:last-child { border: none; }
+  .mock-amt { font-weight: 700; color: var(--terr); }
+
+  .features {
+    padding: 5rem 6vw;
+    background: var(--white);
+  }
+  .features h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; text-align: center; margin-bottom: 3rem;
+  }
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+  .feature-card {
+    background: var(--cream); border-radius: 14px; padding: 1.8rem;
+    border: 1px solid var(--border); transition: transform .2s, box-shadow .2s;
+  }
+  .feature-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,.08); }
+  .feature-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+  .feature-card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: .5rem; }
+  .feature-card p { font-size: .88rem; color: var(--muted); line-height: 1.6; }
+
+  .cta-section {
+    padding: 5rem 6vw; text-align: center;
+    background: linear-gradient(135deg, var(--terr) 0%, var(--terr2) 100%);
+    color: var(--white);
+  }
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.2rem; margin-bottom: 1rem;
+  }
+  .cta-section p { font-size: 1.05rem; opacity: .85; margin-bottom: 2rem; }
+  .btn-white {
+    background: var(--white); color: var(--terr);
+    padding: .8rem 2rem; border-radius: 10px; font-size: 1rem;
+    font-weight: 700; text-decoration: none; display: inline-block;
+    transition: transform .2s;
+  }
+  .btn-white:hover { transform: scale(1.03); }
+
+  @media (max-width: 768px) {
+    .hero { grid-template-columns: 1fr; gap: 2rem; padding: 2rem 1.5rem; }
+    .hero-image { display: none; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <h1>Travel smarter,<br/><em>not harder.</em></h1>
+    <p>Wandr is your all-in-one travel companion — plan itineraries, track expenses, and organize every detail of your perfect trip in one place.</p>
+    <div class="hero-cta">
+      <a href="{{ url_for('register') }}" class="btn btn-primary" style="font-size:1rem;padding:.75rem 1.8rem;">Start Planning Free</a>
+      <a href="{{ url_for('login') }}" class="btn btn-outline" style="font-size:1rem;padding:.75rem 1.8rem;">Log In</a>
+    </div>
+  </div>
+
+  <div class="hero-image">
+    <div class="map-card">
+      <div class="map-card-label">📍 Bali Trip — Aug 2024</div>
+      <div class="mock-trip">
+        <div class="mock-day">
+          <div class="mock-day-num">1</div>
+          <div class="mock-day-info">
+            <h4>Ubud Rice Terraces</h4>
+            <p>Morning hike, photography, local lunch</p>
+          </div>
+        </div>
+        <div class="mock-day">
+          <div class="mock-day-num">2</div>
+          <div class="mock-day-info">
+            <h4>Tanah Lot Temple</h4>
+            <p>Sunset visit, cultural tour</p>
+          </div>
+        </div>
+        <div class="mock-day">
+          <div class="mock-day-num">3</div>
+          <div class="mock-day-info">
+            <h4>Seminyak Beach</h4>
+            <p>Relax, surfing lessons, beach dinner</p>
+          </div>
+        </div>
+      </div>
+      <hr style="margin:1rem 0;border:none;border-top:1px solid var(--border)"/>
+      <div style="font-size:.75rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--terr);margin-bottom:.5rem;">Budget Tracker</div>
+      <div class="mock-expense-row"><span>✈️ Flights</span><span class="mock-amt">₹45,000</span></div>
+      <div class="mock-expense-row"><span>🏨 Hotel</span><span class="mock-amt">₹28,500</span></div>
+      <div class="mock-expense-row"><span>🍜 Food</span><span class="mock-amt">₹12,000</span></div>
+      <div style="font-size:.9rem;font-weight:700;text-align:right;margin-top:.5rem;color:var(--ink)">
+        Total: <span style="color:var(--terr)">₹85,500</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <h2>Everything you need to plan the <em style="font-style:italic;color:var(--terr)">perfect trip</em></h2>
+  <div class="features-grid">
+    <div class="feature-card">
+      <span class="feature-icon">🗺️</span>
+      <h3>Trip Management</h3>
+      <p>Create, edit, and organize all your trips with destination details, dates, and a clear overview.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">📅</span>
+      <h3>Day-by-Day Itinerary</h3>
+      <p>Plan every day of your trip, add activities, places to visit, and notes for each stop.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">💰</span>
+      <h3>Budget Tracking</h3>
+      <p>Log expenses by category — flights, hotels, food, activities — and see your total at a glance.</p>
+    </div>
+    <div class="feature-card">
+      <span class="feature-icon">🔐</span>
+      <h3>Secure & Personal</h3>
+      <p>Your travel data is private to your account. Register in seconds and start planning instantly.</p>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section">
+  <h2>Your next adventure awaits.</h2>
+  <p>Join thousands of travelers who plan smarter with Wandr.</p>
+  <a href="{{ url_for('register') }}" class="btn-white">Create Your Free Account →</a>
+</section>
+{% endblock %}

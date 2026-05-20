@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}{% if trip %}Edit Trip{% else %}New Trip{% endif %} — Wandr{% endblock %}
+
+{% block head %}
+<style>
+  .form-page {
+    max-width: 560px; margin: 2rem auto; padding: 0 1.5rem;
+  }
+  .form-card {
+    background: var(--white); border-radius: 18px;
+    border: 1px solid var(--border); padding: 2.2rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,.07);
+  }
+  .form-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem; font-weight: 700; margin-bottom: .4rem;
+  }
+  .form-card p { color: var(--muted); margin-bottom: 2rem; font-size: .9rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-actions { display: flex; gap: .8rem; margin-top: 1.5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+  <div class="form-card">
+    <h1>{% if trip %}Edit Trip ✏️{% else %}New Trip 🌍{% endif %}</h1>
+    <p>{% if trip %}Update your trip details below.{% else %}Fill in the details to start planning.{% endif %}</p>
+
+    <form method="POST">
+      <div class="form-group">
+        <label for="trip_name">Trip Name</label>
+        <input type="text" id="trip_name" name="trip_name"
+               placeholder="e.g. Summer Goa Getaway"
+               value="{{ trip.trip_name if trip else '' }}" required />
+      </div>
+
+      <div class="form-group">
+        <label for="destination">Destination</label>
+        <input type="text" id="destination" name="destination"
+               placeholder="e.g. Goa, India"
+               value="{{ trip.destination if trip else '' }}" required />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="start_date">Start Date</label>
+          <input type="date" id="start_date" name="start_date"
+                 value="{{ trip.start_date if trip else '' }}" required />
+        </div>
+        <div class="form-group">
+          <label for="end_date">End Date</label>
+          <input type="date" id="end_date" name="end_date"
+                 value="{{ trip.end_date if trip else '' }}" required />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">
+          {% if trip %}Save Changes{% else %}Create Trip{% endif %}
+        </button>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
